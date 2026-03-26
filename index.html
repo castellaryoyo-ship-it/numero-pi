@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Pi final</title>
+
+<style>
+body {
+  margin: 0;
+  background: black;
+  overflow: hidden;
+  font-family: monospace;
+}
+
+#arrow {
+  position: absolute;
+  top: 35%;
+  left: 50%;
+  transform: translateX(-50%);
+  color: red;
+  font-size: 40px;
+  z-index: 10;
+}
+
+#wrapper {
+  position: absolute;
+  top: 50%;
+  width: 100%;
+  transform: translateY(-50%);
+  overflow: hidden;
+}
+
+#container {
+  display: flex;
+  align-items: center;
+  position: relative;
+  transition: transform 0.1s linear;
+}
+
+.digit {
+  color: white;
+  font-size: 70px;
+  margin: 0 10px;
+  transition: all 0.1s;
+}
+
+.active {
+  font-size: 130px;
+}
+
+/* fade bordes */
+#wrapper::before,
+#wrapper::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  width: 20%;
+  height: 100%;
+  z-index: 5;
+  pointer-events: none;
+}
+
+#wrapper::before {
+  left: 0;
+  background: linear-gradient(to right, black, transparent);
+}
+
+#wrapper::after {
+  right: 0;
+  background: linear-gradient(to left, black, transparent);
+}
+</style>
+</head>
+
+<body>
+
+<div id="arrow">▼</div>
+
+<div id="wrapper">
+  <div id="container"></div>
+</div>
+
+<script>
+const pi =
+"3141592653589793238462643383279502884197169399375105820974944592"+
+"3078164062862089986280348253421170679821480865132823066470938446"+
+"0955058223172535940812848111745028410270193852110555964462294895"+
+"4930381964428810975665933446128475648233786783165271201909145648"+
+"5669234603486104543266482133936072602491412737245870066063155881"+
+"7488152092096282925409171536436789259036001133053054882046652138"+
+"4146951941511609433057270365759591953092186117381932611793105118"+
+"5480744623799627495673518857527248912279381830119491298336733624"+
+"4065664308602139494639522473719070217986094370277053921717629317"+
+"6752384674818467669405132000568127145263560827785771342757789609";
+
+let index = 0;
+let running = false;
+let lastTime = 0;
+let delay = 120;
+
+const container = document.getElementById("container");
+
+// crear números UNA sola vez
+for (let i = 0; i < pi.length; i++) {
+  let span = document.createElement("span");
+  span.textContent = pi[i];
+  span.classList.add("digit");
+  container.appendChild(span);
+}
+
+function update() {
+  const digits = container.children;
+
+  // limpiar activo
+  for (let d of digits) d.classList.remove("active");
+
+  let active = digits[index];
+  if (!active) return;
+
+  active.classList.add("active");
+
+  // 🎯 centrado PERFECTO usando offset interno
+  const offset = active.offsetLeft + active.offsetWidth / 2;
+  const center = window.innerWidth / 2;
+
+  container.style.transform = `translateX(${center - offset}px)`;
+}
+
+function loop(time) {
+  if (running && time - lastTime > delay) {
+    if (index < pi.length - 1) {
+      index++;
+      update();
+    }
+    lastTime = time;
+  }
+  requestAnimationFrame(loop);
+}
+
+// controles
+document.addEventListener("keydown", e => {
+  if (e.code === "Space") {
+    running = true;
+    e.preventDefault();
+  }
+
+  if (e.code === "Backspace") {
+    e.preventDefault();
+    if (index > 0) {
+      index--; // ⬅️ retrocede
+      update();
+    }
+  }
+});
+
+document.addEventListener("keyup", e => {
+  if (e.code === "Space") {
+    running = false;
+  }
+});
+
+window.addEventListener("resize", update);
+
+update();
+requestAnimationFrame(loop);
+</script>
+
+</body>
+</html>
